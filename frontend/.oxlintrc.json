@@ -18,7 +18,7 @@
       {
         "min": 3,
         "properties": "never",
-        "exceptions": ["i", "x", "y", "id", "ok", "to"]
+        "exceptions": ["i", "x", "y", "id", "ok", "to", "cn"]
       }
     ],
     "no-unused-vars": [

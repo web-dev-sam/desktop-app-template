@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ComponentPreview from './components/ComponentPreview.vue'
 import { useNameAndVersion } from './composables/useNameAndVersion'
 
 const answer = useNameAndVersion()
@@ -19,5 +20,6 @@ const answer = useNameAndVersion()
     <p v-else role="alert" class="text-sm text-destructive">
       {{ answer.message }}
     </p>
+    <ComponentPreview class="mt-6" />
   </main>
 </template>

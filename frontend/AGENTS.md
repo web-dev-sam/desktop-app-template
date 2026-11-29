@@ -47,8 +47,12 @@ reading order, no Pinia unless recorded, no Options API, JSX, SSR or Playwright.
 
 ## UI components
 
-- `pnpm dlx shadcn-vue@latest add <name>` from `frontend/`, together with the feature that uses it (an
-  unused one fails `dead-code`). Class names through the `cn` package. If the CLI touches `styles.css`,
+- Shipped: button, card, checkbox, input, label, separator, switch, restyled after caldr: quiet fills,
+  hairline borders (`border-foreground/10`), controls 8 high, `rounded-md`, a `ring-2 ring-ring` for
+  keyboard focus only, colour transitions of 100 ms, nothing that moves. `features/home`'s
+  `ComponentPreview` shows them all; replacing it makes `dead-code` name the ones nothing uses.
+- `pnpm dlx shadcn-vue@latest add <name>` from `frontend/`, together with the feature that uses it, then
+  restyle it the same way. Class names through the `cn` package. If the CLI touches `styles.css`,
   restore the tokens from git.
 - Colours from tokens (`bg-background`, `text-muted-foreground`, `bg-primary`), never Tailwind's
   palette. Icons: `@lucide/vue`. Desktop only: `h-dvh`, no safe-area insets. Dev server port 1420.
