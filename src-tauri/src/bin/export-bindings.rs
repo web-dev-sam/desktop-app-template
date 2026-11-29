@@ -1,5 +1,3 @@
-//! `export-bindings <folder>`: writes `bindings.ts` and `schemas.ts` into `folder`.
-
 use std::path::PathBuf;
 use std::process::ExitCode;
 

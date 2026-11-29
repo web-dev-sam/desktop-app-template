@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useAppInfo } from './useAppInfo'
+import { useNameAndVersion } from './composables/useNameAndVersion'
 
-const answer = useAppInfo()
+const answer = useNameAndVersion()
 </script>
 
 <template>

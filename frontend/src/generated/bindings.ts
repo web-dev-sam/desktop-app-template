@@ -6,21 +6,13 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 
 /** Commands */
 export const commands = {
-	/**  The app's name and version. */
-	appInfo: (options?: InvokeOptions) => typedError<AppInfo, AppError>(__TAURI_INVOKE("app_info", undefined, options)),
+	getNameAndVersion: (options?: InvokeOptions) => typedError<NameAndVersion, AppError>(__TAURI_INVOKE("get_name_and_version", undefined, options)),
 };
 
 /* Types */
-/**
- *  What a command answers instead of its result. The frontend turns each kind into one sentence for
- *  the person (`frontend/src/backend/call.ts`), so a new variant fails its typecheck until it has one.
- */
-export type AppError = 
-/**  The worker thread running the command stopped before it answered. */
-{ kind: "workerStopped" };
+export type AppError = { kind: "workerStopped" };
 
-/**  What the about line shows. */
-export type AppInfo = {
+export type NameAndVersion = {
 	name: string,
 	version: string,
 };

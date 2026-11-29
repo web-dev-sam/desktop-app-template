@@ -18,8 +18,10 @@ whenever it is no longer in your context, which happens after a compaction.
 
 - You own the plan and the outcome; the agents you spawn do the work. Split the task into slices that
   each leave the app working: one feature end to end (Rust, IPC, page, tests), not one layer.
-- Your context is the scarce resource. `task` agents read and edit, `scout` agents research; you read
-  their reports, not their files. Edit yourself only to integrate: a conflict, a small fix after review.
+- Your context is the scarce resource. Each slice goes to a lead (a `task` agent) that decides how the
+  feature fits, writes the spec and hands it to an author (a `sonic` agent) that writes the code;
+  `scout` agents research. You read the leads' reports, not their files. Edit yourself only to
+  integrate: a conflict, a small fix after review.
 - The plan lives in the `todo` tool, one item per slice, marked done when its commit lands. The todo
   list and `git log` survive compaction. The only other progress record is the task file's **Status**
   section, written when the run pauses or ends (see Finishing); no other plan or status files.
@@ -40,20 +42,23 @@ whenever it is no longer in your context, which happens after a compaction.
   runs alone, or waits until the slice holding it is committed. Research and review can run at any time.
 - Commit a slice as soon as it is done, before the next one's changes enter the tree. Then run
   `just check-head`: it checks HEAD alone in its own worktree. A red HEAD is fixed before anything else.
-- An agent sees none of your context. Its brief starts with `.omp/slice-brief.md` (rules, checks, the
-  screenshot tools, what to report), then names the slice's goal and done-condition, the files it owns,
-  the `ipc-command` skill for anything crossing Rust and the frontend, and `docs/product.md` (the
-  vision) for anything a user sees.
+- A lead sees none of your context. Its brief starts with `.omp/slice-brief.md` (its job, the spec,
+  the tests, the screenshot tools, what to report), then names the slice's goal and done-condition, the
+  files it owns, the `ipc-command` skill for anything crossing Rust and the frontend, and
+  `docs/product.md` (the vision) for anything a user sees. The lead gives its author
+  `.omp/author-brief.md`.
 - A slice is done when, in this order:
   1. `just check` passes;
   2. a `reviewer` agent has checked the diff against `AGENTS.md`, `docs/product.md` (the vision) and
      `docs/decisions`, with the output of `just dupes HEAD`, and every blocker it found is fixed (then
      `just check` again). Blockers both ways: code built ahead (an abstraction, option or extension
      point no current feature uses), a feature bolted on (a sign from `.omp/slice-brief.md`, *Fitting a
-     feature into existing code*, left in the diff), a reshape change that removes no such sign, and
+     feature into existing code*, left in the diff), a reshape change that removes no such sign,
      anything the change left unused that `just dead-code` can't see (*Deleting what your change
-     leaves unused*). The test: would someone designing from scratch, knowing every feature so far,
-     write it this way?
+     leaves unused*), a test whose bug another test already catches (`.omp/slice-brief.md`, *Tests*),
+     and a name or comment a person would stumble over that the word list doesn't catch yet (add the
+     word to `frontend/lint/words.json`). The test: would someone designing from scratch, knowing
+     every feature so far, write it this way?
   3. a visible change was looked at in the real app (`just shot`, see `.omp/slice-brief.md`);
   4. it is committed through eval's `commit` namespace: one commit per slice, a Conventional Commit
      subject, a `Decision: <id>` trailer for each record it implements;

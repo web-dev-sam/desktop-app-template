@@ -1,6 +1,8 @@
 # Clippy reads the nearest clippy.toml only, so the workspace settings are repeated here.
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
+min-ident-chars-threshold = 2
+allowed-idents-below-min-chars = ["i", "j", "x", "y", "id", "to"]
 
 # tempr-core is pure: no I/O, clock, randomness, environment or threads. Callers pass those values in.
 # A crate joining core's allowlist (`just arch-check`) brings its own clock and randomness calls here

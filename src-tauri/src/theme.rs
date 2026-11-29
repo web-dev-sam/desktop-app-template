@@ -1,15 +1,10 @@
-//! The window's own background, which shows before the page paints and while the window resizes:
-//! it follows the system theme as the page does, so a dark desktop never sees a white frame. The
-//! config creates the window hidden; `run` shows it once painted.
-
 use tauri::window::Color;
 use tauri::{App, Manager, Theme, WebviewWindow, WindowEvent};
 
-/// `--background` in `frontend/src/styles.css`, light and dark: change them together.
 const LIGHT: Color = Color(0xfb, 0xfb, 0xfc, 0xff);
 const DARK: Color = Color(0x17, 0x17, 0x1a, 0xff);
 
-/// Paints every window for the current theme, then repaints it on each theme change.
+// The window's own background shows before the page paints, so it follows the system theme too.
 pub fn follow_system(app: &App) {
     for window in app.webview_windows().into_values() {
         if let Err(error) = window.theme().and_then(|theme| paint(&window, theme)) {

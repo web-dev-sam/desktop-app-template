@@ -1,32 +1,26 @@
-//! The commands the frontend calls. Each is `async` and does its work on a blocking worker
-//! ([`on_worker`]): a sync command runs on the main thread and freezes the window while it works.
-
 use serde::Serialize;
 use specta::Type;
 
 use crate::error::AppError;
 
-/// Every command, for the invoke handler and for `just bindings`.
-pub(crate) fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
+pub(crate) fn create_specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::new()
-        .commands(tauri_specta::collect_commands![app_info])
+        .commands(tauri_specta::collect_commands![get_name_and_version])
         .error_handling(tauri_specta::ErrorHandlingMode::Result)
 }
 
-/// What the about line shows.
 #[derive(Debug, PartialEq, Eq, Serialize, Type)]
-pub(crate) struct AppInfo {
+pub(crate) struct NameAndVersion {
     name: String,
     version: String,
 }
 
-/// The app's name and version.
 #[tauri::command]
 #[specta::specta]
-async fn app_info(app: tauri::AppHandle) -> Result<AppInfo, AppError> {
-    on_worker(move || {
+async fn get_name_and_version(app: tauri::AppHandle) -> Result<NameAndVersion, AppError> {
+    run_on_worker(move || {
         let package = &app.package_info();
-        Ok(AppInfo {
+        Ok(NameAndVersion {
             name: package.name.clone(),
             version: package.version.to_string(),
         })
@@ -34,8 +28,8 @@ async fn app_info(app: tauri::AppHandle) -> Result<AppInfo, AppError> {
     .await
 }
 
-/// Runs `work` on a blocking worker thread.
-async fn on_worker<T: Send + 'static>(
+// A sync command would run on the main thread and freeze the window while it works.
+async fn run_on_worker<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, AppError> + Send + 'static,
 ) -> Result<T, AppError> {
     tauri::async_runtime::spawn_blocking(work)

@@ -15,5 +15,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["lint/*.ts", "vite.config.ts", "vitest.config.ts"]
+  "include": ["lint/**/*.ts", "vite.config.ts", "vitest.config.ts"]
 }

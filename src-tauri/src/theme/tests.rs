@@ -2,14 +2,14 @@ use super::{Color, DARK, LIGHT};
 
 const STYLES: &str = include_str!("../../../frontend/src/styles.css");
 
-fn hex(Color(r, g, b, _): Color) -> String {
-    format!("--background: #{r:02x}{g:02x}{b:02x};")
+fn format_background_line(Color(red, green, blue, _): Color) -> String {
+    format!("--background: #{red:02x}{green:02x}{blue:02x};")
 }
 
 #[test]
 fn window_colours_match_the_page_background() {
     for color in [LIGHT, DARK] {
-        let line = hex(color);
+        let line = format_background_line(color);
         assert!(STYLES.contains(&line), "styles.css lacks `{line}`");
     }
 }

@@ -32,6 +32,8 @@ allow_attributes_without_reason = "deny"
 # can't outlive the code it was about.
 allow_attributes = "deny"
 missing_errors_doc = "allow"
+# Names of one or two characters, except the few in clippy.toml.
+min_ident_chars = "warn"
 
 [profile.release]
 codegen-units = 1

@@ -3,7 +3,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 web := "pnpm --dir frontend"
 
 # The one gate before a commit.
-check: fmt-check clippy arch-check ipc-check max-lines record-ids dead-code test bindings-check web-typecheck web-lint web-fmt-check web-test release-clean
+check: fmt-check clippy arch-check ipc-check max-lines max-files readability record-ids dead-code test bindings-check web-typecheck web-lint web-fmt-check web-test release-clean
 
 # The gate on HEAD alone, in a reused worktree under target/: proves the last commit is green by itself.
 check-head:
@@ -55,6 +55,16 @@ arch-check:
 # before a file outgrows it.
 max-lines:
     scripts/max-lines
+
+# At most 7 files per folder under frontend/src: an eighth means the folder needs subfolders.
+max-files:
+    scripts/max-files
+
+# Code a person can read: at most 5 comment lines per 100 lines of code in each file, no banned words
+# (frontend/lint/words.json) in comments, file names or Rust names, Rust functions named by a verb.
+# The frontend's names are checked by oxlint (`web-lint`).
+readability:
+    {{ web }} --silent readability
 
 # No decision record id in code or comments: the commit's `Decision:` trailer links it.
 record-ids:
@@ -134,8 +144,7 @@ mac-check:
 overnight +args:
     scripts/overnight {{ args }}
 
-# The Vue team's agent skills (vue-best-practices, vue-testing-best-practices, create-adaptable-composable)
-# vendored into .omp/skills at an upstream commit (default: the latest); tempr's overrides are in
-# frontend/AGENTS.md.
-vue-skills ref="":
-    scripts/vue-skills {{ ref }}
+# Agent skills vendored into .omp/skills at an upstream commit (default: the latest): the Vue team's
+# skills and stop-slop. `just skills` refreshes all, `just skills vue <ref>` one.
+skills source="" ref="":
+    scripts/skills {{ source }} {{ ref }}

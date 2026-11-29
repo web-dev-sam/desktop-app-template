@@ -1,28 +1,33 @@
-// Prevents additional console window on Windows in release, DO NOT REMOVE!!
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
 fn main() {
-    // webkit2gtk's DMA-BUF renderer crashes GTK on Wayland with the NVIDIA driver
-    // ("Error 71 (Protocol error) dispatching to Wayland display"). Respects an explicit user override.
     #[cfg(target_os = "linux")]
-    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
-        #[expect(unsafe_code, reason = "set_var before any thread exists")]
-        // SAFETY: first statement of `main`; no other thread exists yet to read the environment.
-        unsafe {
-            std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    {
+        // webkit2gtk's DMA-BUF renderer crashes GTK on Wayland with the NVIDIA driver (Error 71).
+        if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+            set_env_before_threads("WEBKIT_DISABLE_DMABUF_RENDERER", Some("1".as_ref()));
         }
+        #[cfg(debug_assertions)]
+        keep_cargo_libraries_from_started_programs();
     }
-    #[cfg(all(target_os = "linux", debug_assertions))]
-    drop_cargo_library_path();
     tempr_lib::run();
 }
 
-/// `cargo run` (and so `cargo tauri dev`) puts the target folder and the Rust toolchain's libraries on
-/// `LD_LIBRARY_PATH`, and every program tempr starts inherits them: the browser for a link or the app
-/// opening a file then fails to start (an app image's launcher does, silently). tempr itself is
-/// loaded by now, so only the entries cargo added go; anything the user set stays.
+#[cfg(target_os = "linux")]
+fn set_env_before_threads(key: &str, value: Option<&std::ffi::OsStr>) {
+    #[expect(
+        unsafe_code,
+        reason = "set_var and remove_var before any thread exists"
+    )]
+    // SAFETY: called only from the start of `main`, before any other thread can read the environment.
+    unsafe {
+        match value {
+            Some(value) => std::env::set_var(key, value),
+            None => std::env::remove_var(key),
+        }
+    }
+}
+
 #[cfg(all(target_os = "linux", debug_assertions))]
-fn drop_cargo_library_path() {
+fn keep_cargo_libraries_from_started_programs() {
     use std::path::Path;
     let Some(value) = std::env::var_os("LD_LIBRARY_PATH") else {
         return;
@@ -32,7 +37,7 @@ fn drop_cargo_library_path() {
             .find(|dir| dir.ends_with("target"))
             .map(Path::to_path_buf)
     });
-    let is_cargos = |entry: &Path| {
+    let is_from_cargo = |entry: &Path| {
         target
             .as_deref()
             .is_some_and(|target| entry.starts_with(target))
@@ -41,17 +46,10 @@ fn drop_cargo_library_path() {
                 .any(|part| part.as_os_str() == "toolchains")
     };
     let kept: Vec<_> = std::env::split_paths(&value)
-        .filter(|entry| !is_cargos(entry))
+        .filter(|entry| !is_from_cargo(entry))
         .collect();
-    #[expect(
-        unsafe_code,
-        reason = "set_var and remove_var before any thread exists"
-    )]
-    // SAFETY: called from the start of `main`; no other thread exists yet to read the environment.
-    unsafe {
-        match std::env::join_paths(&kept) {
-            Ok(joined) if !kept.is_empty() => std::env::set_var("LD_LIBRARY_PATH", joined),
-            _ => std::env::remove_var("LD_LIBRARY_PATH"),
-        }
-    }
+    let joined = std::env::join_paths(&kept)
+        .ok()
+        .filter(|_| !kept.is_empty());
+    set_env_before_threads("LD_LIBRARY_PATH", joined.as_deref());
 }

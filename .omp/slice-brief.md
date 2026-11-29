@@ -1,9 +1,14 @@
-# Brief for a tempr slice agent
+# Brief for a tempr slice lead
 
 The orchestrator gives you this page first, then your slice: its goal, done-condition and the files you
 own. tempr is a desktop app (Tauri 2, Rust, Vue) for macOS and Linux; `docs/product.md` says what it is
 for. Nobody answers questions during a run, so never call `ask`: decide with `docs/product.md` (*The
 vision*, *Deciding without the owner*), `AGENTS.md` and the task file.
+
+You do the thinking; an author agent writes the code. You read the code, decide how the feature fits,
+write the spec, hand it to the author, review what comes back and look at the result. You write code
+yourself only for a fix of a line or two; everything larger goes back to the author as a spec change,
+so your context holds decisions rather than code.
 
 ## Read first
 
@@ -28,8 +33,8 @@ vision*, *Deciding without the owner*), `AGENTS.md` and the task file.
   (one page, why over what), report its id (`just record-ids` keeps ids out of code and comments).
 - Never the word "task" in user-facing text. Errors in plain words: "Couldn't save the note", not
   "HTTP 400".
-- Work statically. After your last edit run `just check` once; fix and rerun until green (`just fmt`
-  formats, `just bindings` after a Rust type crossing IPC changes).
+- Work statically. The author runs `just check` until green (`just fmt` formats, `just bindings` after
+  a Rust type crossing IPC changes); you run it once more after accepting the author's last round.
 
 ## Fitting a feature into existing code
 
@@ -74,6 +79,47 @@ and code only tests use; it can't see the rest, so look for it: a CSS class or t
 capability, a `just` recipe or script, a doc paragraph, an `AppError` sentence nothing produces.
 Unused code in files you don't own goes in your report, with where it is.
 
+## Writing the spec
+
+The author is fast and literal: it writes what the spec says, decides nothing about structure, and
+stops to ask when the spec doesn't settle something. Every decision a reader would notice is yours:
+
+- **Steps, in order:** the reshape first (with the signs it removes), then the feature, then the
+  deletions (*Deleting what your change leaves unused*).
+- **Files:** every file to create, change, move or delete, with its path (`frontend/AGENTS.md`,
+  *Layout*: feature folders, at most 7 files per folder).
+- **Names:** every function, type, component, prop, event, file and test you introduce, chosen from
+  words a person would use (`frontend/lint/words.json` lists the banned ones; functions start with a
+  verb). Names are where the reading is won or lost, so they are never left to the author.
+- **Shapes:** signatures and types, what each function does in one sentence, the error cases and what
+  the person sees for each.
+- **Comments:** none by default. A why-comment the reader needs gets its exact text in the spec; the
+  budget is 5 comment lines per 100 lines of code per file (`just readability`).
+- **Tests:** the list under *Tests*, each with the bug it catches.
+- **Out of bounds:** what stays as it is.
+
+## Tests
+
+A test exists to catch a bug a person would notice. Specify one test per behaviour, at the layer that
+owns it, and name for each the plausible bug that fails it and no other test:
+
+- a rule is tested once, where it lives (core, `call.ts`), not again through the command and the page;
+  the page test checks that the page shows Rust's answer or refusal;
+- cases with the same shape are one table-driven test, not one test each;
+- no test of the framework, a library, wiring, a default nobody chose, or a private helper through its
+  internals; no snapshot as the only assertion;
+- a test whose bug another test already catches is deleted, not kept as "extra safety".
+
+## Working with the author
+
+Spawn the author as a `sonic` agent. Its brief is `.omp/author-brief.md`, then your spec, then the files
+it owns (yours). When it comes back:
+
+1. Answer its questions by extending the spec, never by "use your judgment".
+2. Read the diff against the spec and `AGENTS.md`: names, structure, the reading order in components,
+   comments, tests. What differs goes back as a spec change for the next round.
+3. Accept when the diff is what you would have written and `just check` is green.
+
 ## What reviews keep finding (check before you report)
 
 - Every action has a pointer path and a keyboard path; Escape and focus land somewhere sensible after a
@@ -87,6 +133,7 @@ Unused code in files you don't own goes in your report, with where it is.
   frontend file), no provide/inject.
 - A feature bolted on, or code built for no current feature (*Fitting a feature into existing code*).
 - Leftovers no tool sees (*Deleting what your change leaves unused*).
+- Tests that catch no bug of their own (*Tests*).
 
 ## Looking at the real app
 
@@ -115,5 +162,5 @@ Look at every PNG you take, in both themes for a visible change, and fix what lo
 ## Report (final message, compact)
 
 Files changed, the reshape with the signs it removed (or that the feature fitted as it was), choices
-made (one line each), record ids, checks run with results, screenshot paths, anything left undone or
-doubtful. No code dumps.
+made (one line each), the tests with the bug each catches, author rounds and what changed in each,
+record ids, checks run with results, screenshot paths, anything left undone or doubtful. No code dumps.

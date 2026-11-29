@@ -1,10 +1,5 @@
-//! Debug builds open at a start route given from outside, so `just shot` shows any page without
-//! clicking its way there: `TEMPR_DEV_ROUTE=/settings`. The app's asset protocol answers every
-//! address with `index.html`, and the frontend's router takes it from there.
-
 use tauri::{App, Manager};
 
-/// The window opens at `TEMPR_DEV_ROUTE` instead of `/`.
 pub fn open_from_env(app: &App) {
     let Ok(route) = std::env::var("TEMPR_DEV_ROUTE") else {
         return;

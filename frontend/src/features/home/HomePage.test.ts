@@ -8,7 +8,9 @@ import HomePage from './HomePage.vue'
 describe('HomePage', () => {
   test('shows tempr and its version from Rust', async () => {
     mockIPC(command =>
-      command === 'app_info' ? { name: 'tempr', version: '0.1.0' } : undefined,
+      command === 'get_name_and_version'
+        ? { name: 'tempr', version: '0.1.0' }
+        : undefined,
     )
     render(HomePage)
 

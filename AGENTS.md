@@ -22,7 +22,7 @@ feature.
 ## Commands
 
 - `just check` is the gate. Run it once, after the last edit. Narrower: `just test`, `just web-test`,
-  `just dead-code`.
+  `just dead-code`, `just readability`.
 - `just bindings` after changing any Rust type that crosses IPC (`bindings-check` in the gate catches it).
 - `just dev` runs the app as `com.webry.tempr.dev`, with data of its own; `just install` puts the
   release in `~/.local/bin/tempr` as `com.webry.tempr`; `just mac-check` builds and opens it on a Mac.
@@ -33,6 +33,7 @@ feature.
   whole tree, `just dupes HEAD` to mark what the uncommitted work added as `[NEW]`.
 - `just overnight <task file>...` starts an unattended orchestrator on the task files in order
   (`.omp/orchestrator.md`).
+- `just skills` refreshes the vendored skills in `.omp/skills` (the Vue team's and stop-slop).
 - A feature crossing Rust and the frontend: read the `ipc-command` skill (`.omp/skills/ipc-command`) first.
 
 ## Rules
@@ -47,8 +48,8 @@ The check in brackets fails `just check` when a rule is broken.
 3. A rule lives once, in Rust. The frontend shows Rust's refusal and never re-validates: no `min`, `step`,
    `required`, patterns or length limits on inputs [`frontend/lint/`, review].
 4. `frontend/src/generated` is never edited by hand; change the Rust type and run `just bindings`
-   [`bindings-check`]. Only `frontend/src/backend/` imports it; pages import neither the root nor each
-   other [oxlint `no-restricted-imports`].
+   [`bindings-check`]. Only `frontend/src/backend/` imports it; features import neither the root nor
+   each other [oxlint `tempr/feature-imports`].
 5. A new crate only where dependencies differ, never one per feature [review].
 6. Frontend files (`.vue`, `.ts`, `.js`, `.css`, tests included) stay within 300 lines; Rust source within
    600, Rust tests (`tests.rs`, `tests/`) within 1000; split by concern, a component or submodule per
@@ -71,7 +72,25 @@ The check in brackets fails `just check` when a rule is broken.
     commented out, behind a flag, or silenced (`_` prefixes on variables, `#[allow]`/`#[expect]` of
     `dead_code` or `unused`, knip's `@public`) [`dead-code`: cargo-shear, hawk, rustc's `dead_code`,
     knip; review for what no tool sees].
-13. A rule worth keeping becomes a type, a lint or a check, not more prose here.
+13. Code is written for a person reading it, and the checks hold the line:
+    - at most 5 comment lines per 100 lines of code in each file, docs and tests included; a comment
+      says why, and code that needs one to say what gets clearer names instead [`readability`];
+    - names a person would say: no abbreviations, slop or vague words (`frontend/lint/words.json`,
+      which grows whenever a review finds one), at least 3 characters, functions start with a verb,
+      template refs end in `Ref` [oxlint `tempr/name-words`, `tempr/function-verb`,
+      `tempr/template-ref-name`, `id-length`; clippy `min_ident_chars`; `readability` for Rust names,
+      comments and file names];
+    - "slice" is a word for the workflow, never in code, comments or file names [same checks];
+    - a Vue `<script setup>` reads in one order: imports, types and constants, macros, composables,
+      refs, computed, watches, lifecycle hooks, functions (`frontend/AGENTS.md`, *Reading order*)
+      [oxlint `tempr/script-setup-order`];
+    - the frontend is split by feature (`frontend/src/features/<feature>/` with `components/`,
+      `composables/`, `utils/`), at most 7 files per folder [`max-files`].
+14. A test catches a bug a person would notice and no other test catches: one test per behaviour, at
+    the layer that owns it (`.omp/slice-brief.md`, *Tests*) [review].
+15. Comments, docs, commit messages and UI text follow the vendored stop-slop skill where it doesn't
+    contradict these rules [review; its words grow the banned list].
+16. A rule worth keeping becomes a type, a lint or a check, not more prose here.
 
 ## Why is this so?
 

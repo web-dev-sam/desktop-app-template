@@ -10,6 +10,7 @@
     "format": "oxfmt",
     "test": "vitest run",
     "lint": "oxlint --deny-warnings src && node lint/input-constraints.ts",
+    "readability": "node lint/readability/index.ts",
     "dead-code": "knip && knip --production"
   },
   "dependencies": {

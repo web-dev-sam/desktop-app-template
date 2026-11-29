@@ -5,8 +5,9 @@ description: Use for tempr changes crossing Rust and the frontend - a new Tauri 
 
 # Adding an IPC command
 
-`app_info` is the reference: a command, its answer type, `AppError`, the generated binding,
-`backend/app.ts` and its test, and the home page showing it. Copy its shape; do not invent a second one.
+`get_name_and_version` is the reference: a command, its answer type, `AppError`, the generated binding,
+`backend/app.ts` and its test, and the home feature showing it. Copy its shape; do not invent a second
+one.
 The first real feature that adds a core rule and a stored value becomes the fuller example; name it
 here when it lands.
 
@@ -37,9 +38,9 @@ Work from the inside out. Each layer only knows the one below it.
 
 ## 3. Command: `src-tauri/src/commands.rs`
 
-- `async fn`, parse arguments into core types first, then `on_worker(move || ...)`. Sync commands fail
-  `just ipc-check`.
-- Register it in `specta_builder`'s `collect_commands!`.
+- `async fn` named by a verb; parse arguments into core types first, then `run_on_worker(move || ...)`.
+  Sync commands fail `just ipc-check`.
+- Register it in `create_specta_builder`'s `collect_commands!`.
 - A new kind of failure is a new `AppError` variant in `src-tauri/src/error.rs` (with a `From` impl
   when it wraps a crate's error).
 - Run `just bindings`. Never edit `frontend/src/generated/*` by hand.
@@ -48,26 +49,28 @@ Work from the inside out. Each layer only knows the one below it.
 
 - One export per command, in the module of its concern (`app.ts`; `index.ts` re-exports them), going
   through `call.ts`, which turns the generated `{ status, data | error }` into an answer or a sentence.
-  Re-export the types pages need. Nothing outside `src/backend/` imports `../generated` (lint).
+  Re-export the types features need. Nothing outside `src/backend/` imports `../generated` (lint).
 - Every new `AppError` kind or core refusal gets its sentence in `call.ts`; the exhaustive switch
   refuses to typecheck until it does.
 - Add a case to the module's `*.test.ts` with `mockIPC` when a new failure kind or answer shape appears.
 
-## 5. Page: `frontend/src/pages/<page>/`
+## 5. Feature: `frontend/src/features/<feature>/`
 
 - Load `vue-best-practices` (and `create-adaptable-composable` for a composable with inputs) first;
-  `frontend/AGENTS.md` lists where tempr's rules override them (no provide/inject, 300 lines per file).
-- The feature belongs to one page folder (see `frontend/AGENTS.md`); a new screen is a new page folder
-  plus a route in `router.ts`. Never put a second page into an existing one.
-- State in the page's composables (`use<Concern>.ts`); answers that can arrive out of order carry a
+  `frontend/AGENTS.md` lists where tempr's rules override them (no provide/inject, 300 lines per file,
+  the reading order, names).
+- The change belongs to one feature folder (see `frontend/AGENTS.md`, *Layout*); a new screen is a new
+  feature folder plus a route in `router.ts`. Never put a second screen into an existing feature.
+- State in the feature's `composables/use<Concern>.ts`; answers that can arrive out of order carry a
   number from `domain/latestRequest.ts`. Do not re-check Rust's rules; show its refusal. Order and other
   rules owned by Rust: ask Rust again instead of re-implementing them in TypeScript.
 
 ## 6. Tests
 
 - Load `vue-testing-best-practices`; test components as black boxes.
-- In the page folder: `*.test.ts` with testing-library, by role and label, as a person meets the page;
+- Beside the code: `*.test.ts` with testing-library, by role and label, as a person meets the page;
   `mockIPC` decides what Rust answers. No hand-written fake backend module.
+- One test per behaviour, at the layer that owns it (`.omp/slice-brief.md`, *Tests*).
 
 ## 7. Finish
 

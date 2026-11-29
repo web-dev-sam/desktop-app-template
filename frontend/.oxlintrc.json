@@ -8,6 +8,19 @@
   "rules": {
     "tempr/no-provide-inject": "error",
     "tempr/no-hand-rolled-request-counter": "error",
+    "tempr/name-words": "error",
+    "tempr/function-verb": "error",
+    "tempr/template-ref-name": "error",
+    "tempr/script-setup-order": "error",
+    "tempr/feature-imports": "error",
+    "id-length": [
+      "error",
+      {
+        "min": 3,
+        "properties": "never",
+        "exceptions": ["i", "x", "y", "id", "ok", "to"]
+      }
+    ],
     "no-unused-vars": [
       "error",
       {
@@ -39,10 +52,6 @@
           {
             "group": ["**/generated/*"],
             "message": "Only src/backend/ imports the generated IPC file; import from backend."
-          },
-          {
-            "regex": "(^|/)pages/",
-            "message": "Only src/router.ts imports pages: a page is reached through its route."
           }
         ]
       }
@@ -60,57 +69,7 @@
     {
       "files": ["src/backend/**"],
       "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "(^|/)pages/",
-                "message": "Only src/router.ts imports pages: a page is reached through its route."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/router.ts"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["**/generated/*"],
-                "message": "Only src/backend/ imports the generated IPC file; import from backend."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/pages/**"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["**/generated/*"],
-                "message": "Only src/backend/ imports the generated IPC file; import from backend."
-              },
-              {
-                "regex": "^(\\.\\./\\.\\./|@/)(App\\.vue|main|router)(\\.ts)?$",
-                "message": "A page never imports the app root: the root composes pages, not the other way round."
-              },
-              {
-                "regex": "^(\\.\\./[^.]|@/pages/)",
-                "message": "A page never imports another page; share through ../../domain or ../../components."
-              }
-            ]
-          }
-        ]
+        "no-restricted-imports": "off"
       }
     }
   ]

@@ -51,7 +51,6 @@
    name for the neutral hover fill, not a colour. `--background` is hex because
    src-tauri/src/theme.rs paints the window with the same two values before the page loads. */
 :root {
-  /* Native controls and scrollbars follow the system too. */
   color-scheme: light dark;
   --radius: 0.625rem;
 
