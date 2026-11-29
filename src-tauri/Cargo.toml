@@ -1,0 +1,42 @@
+[package]
+name = "tempr-app"
+description = "Tauri shell: windows, commands, platform glue; the work happens in the crates"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+default-run = "tempr"
+
+[lib]
+# The `_lib` suffix keeps the lib name apart from the bin name (cargo#8519 on Windows).
+name = "tempr_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "tempr"
+path = "src/main.rs"
+
+# Writes the frontend's generated bindings; `just bindings`. Not bundled: needs the `bindings` feature.
+[[bin]]
+name = "export-bindings"
+path = "src/bin/export-bindings.rs"
+required-features = ["bindings"]
+
+[features]
+bindings = ["dep:specta-typescript", "tauri-specta/typescript"]
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+serde.workspace = true
+specta.workspace = true
+tauri.workspace = true
+# Two processes writing one local cache would overwrite each other: a second launch hands over to the
+# running tempr instead.
+tauri-plugin-single-instance.workspace = true
+tauri-specta.workspace = true
+specta-typescript = { workspace = true, optional = true }
+
+[lints]
+workspace = true

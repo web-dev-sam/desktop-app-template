@@ -1,0 +1,16 @@
+/target
+node_modules
+dist
+*.log
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+.idea
+.DS_Store
+*.sw?
+
+# Python bytecode from scripts/drive
+__pycache__/

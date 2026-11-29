@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# tempr's app icons from the two SVGs here: `tempr.svg` into src-tauri/icons (the installed app),
+# `tempr-dev.svg` into src-tauri/icons/dev (`just dev`, tauri.dev.conf.json). Needs rsvg-convert and
+# cargo-tauri. Desktop only, so the Android and iOS sets `tauri icon` also writes are dropped.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+export_icons() {
+    local svg=$1 out=$2
+    rsvg-convert -w 1024 -h 1024 "design/icons/$svg" -o "$work/icon.png"
+    rm -rf "$out"
+    cargo tauri icon "$work/icon.png" --output "$out" >"$work/log" 2>&1 || { cat "$work/log" >&2; exit 1; }
+    rm -rf "$out/android" "$out/ios"
+}
+
+export_icons tempr.svg "$work/app"
+export_icons tempr-dev.svg "$work/dev"
+rm -rf src-tauri/icons
+mv "$work/app" src-tauri/icons
+mkdir -p src-tauri/icons/dev
+for icon in 32x32.png 128x128.png 128x128@2x.png icon.icns icon.ico; do
+    cp "$work/dev/$icon" src-tauri/icons/dev/
+done
+echo "src-tauri/icons and src-tauri/icons/dev written"

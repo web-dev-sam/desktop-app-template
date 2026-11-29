@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Every code file git tracks (or would: untracked, not ignored) stays within a line limit:
+# - the frontend (`frontend/`: `.vue`, `.ts`, `.js`, `.css`), tests included: 300;
+# - Rust: 600 for source, 1000 for tests (`tests.rs`, anything under a `tests/` folder).
+# Generated files are left out. Prints each file over its limit; exits 1 if there is one.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+frontend_limit=300
+source_limit=600
+test_limit=1000
+
+over=0
+while IFS= read -r -d '' path; do
+    [[ -f $path ]] || continue
+    case $path in
+        frontend/src/generated/*) continue ;;
+        frontend/*) limit=$frontend_limit ;;
+        tests.rs | */tests.rs | tests/* | */tests/*) limit=$test_limit ;;
+        *) limit=$source_limit ;;
+    esac
+    # awk counts a last line that lacks its newline, which `wc -l` misses.
+    lines=$(awk 'END { print NR }' "$path")
+    if ((lines > limit)); then
+        echo "$path: $lines lines (limit $limit)"
+        over=1
+    fi
+done < <(git ls-files -z --cached --others --exclude-standard -- '*.rs' 'frontend/*.ts' 'frontend/*.vue' 'frontend/*.js' 'frontend/*.css' | sort -zu)
+
+if ((over)); then
+    echo "max-lines: split the files above by concern (see \`just why 300-lines\`)" >&2
+    exit 1
+fi

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Runs `just check` on HEAD alone: what the last commit holds, without the uncommitted tree around it.
+# The worktree lives in target/head-check and is reused, so its Rust and pnpm caches survive between runs.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+rev=$(git rev-parse HEAD)
+dir=target/head-check
+# A plain directory there would let git find the main repository above it, and the forced checkout
+# below would then reset the main tree; a worktree of another repository (a target/ copied from the
+# project this one started from) cannot check out this one's commits: only reuse it when it is this
+# repository's own worktree.
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+if [[ $(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) != "$PWD/$dir" ||
+    $(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) != "$common" ]]; then
+    rm -rf "$dir"
+    git worktree prune
+    git worktree add --detach --quiet "$dir" "$rev"
+fi
+git -C "$dir" checkout --quiet --force --detach "$rev"
+# Untracked files left by an earlier checkout; ignored ones (node_modules, target) stay as caches.
+git -C "$dir" clean -fdq
+
+pnpm --dir "$dir/frontend" install --frozen-lockfile --prefer-offline --silent
+echo "check-head: $(git log -1 --format='%h %s' "$rev")"
+cd "$dir" && just check

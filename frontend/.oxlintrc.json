@@ -1,0 +1,119 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": ["./lint/tempr.js"],
+  "plugins": ["typescript", "vue"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "tempr/no-provide-inject": "error",
+    "tempr/no-hand-rolled-request-counter": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_",
+        "destructuredArrayIgnorePattern": "^_"
+      }
+    ],
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "never"
+      }
+    ],
+    "sort-imports": [
+      "error",
+      {
+        "ignoreDeclarationSort": true,
+        "ignoreCase": false
+      }
+    ],
+    "vue/define-props-declaration": ["error", "type-based"],
+    "vue/define-emits-declaration": ["error", "type-based"],
+    "vue/require-typed-ref": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["**/generated/*"],
+            "message": "Only src/backend/ imports the generated IPC file; import from backend."
+          },
+          {
+            "regex": "(^|/)pages/",
+            "message": "Only src/router.ts imports pages: a page is reached through its route."
+          }
+        ]
+      }
+    ]
+  },
+  "ignorePatterns": [
+    "dist/",
+    "node_modules/",
+    "**/*.d.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "src/generated/"
+  ],
+  "overrides": [
+    {
+      "files": ["src/backend/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(^|/)pages/",
+                "message": "Only src/router.ts imports pages: a page is reached through its route."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/router.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/generated/*"],
+                "message": "Only src/backend/ imports the generated IPC file; import from backend."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/pages/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/generated/*"],
+                "message": "Only src/backend/ imports the generated IPC file; import from backend."
+              },
+              {
+                "regex": "^(\\.\\./\\.\\./|@/)(App\\.vue|main|router)(\\.ts)?$",
+                "message": "A page never imports the app root: the root composes pages, not the other way round."
+              },
+              {
+                "regex": "^(\\.\\./[^.]|@/pages/)",
+                "message": "A page never imports another page; share through ../../domain or ../../components."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

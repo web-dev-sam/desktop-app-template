@@ -1,0 +1,33 @@
+# Clippy reads the nearest clippy.toml only, so the workspace settings are repeated here.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+
+# tempr-core is pure: no I/O, clock, randomness, environment or threads. Callers pass those values in.
+# A crate joining core's allowlist (`just arch-check`) brings its own clock and randomness calls here
+# (`jiff::Timestamp::now`, `uuid::Uuid::new_v4`): clippy refuses a path to a crate that is not a
+# dependency, so they are added with the dependency.
+disallowed-types = [
+  { path = "std::process::Command", reason = "tempr-core starts no programs" },
+  { path = "std::fs::File", reason = "tempr-core does no I/O" },
+  { path = "std::fs::OpenOptions", reason = "tempr-core does no I/O" },
+  { path = "std::collections::HashMap", reason = "tempr-core is deterministic: HashMap iterates in a random order per run; use BTreeMap" },
+  { path = "std::collections::HashSet", reason = "tempr-core is deterministic: HashSet iterates in a random order per run; use BTreeSet" },
+  { path = "std::hash::RandomState", reason = "tempr-core makes no randomness: RandomState seeds from the OS" },
+]
+disallowed-methods = [
+  { path = "std::fs::read", reason = "tempr-core does no I/O" },
+  { path = "std::fs::read_to_string", reason = "tempr-core does no I/O" },
+  { path = "std::fs::write", reason = "tempr-core does no I/O" },
+  { path = "std::time::SystemTime::now", reason = "tempr-core reads no clock; take the time as an argument" },
+  { path = "std::time::Instant::now", reason = "tempr-core reads no clock; take the time as an argument" },
+  { path = "std::env::var", reason = "tempr-core reads no environment" },
+  { path = "std::env::var_os", reason = "tempr-core reads no environment" },
+  { path = "std::env::vars", reason = "tempr-core reads no environment" },
+  { path = "std::env::args", reason = "tempr-core reads no environment" },
+  { path = "std::env::current_dir", reason = "tempr-core reads no environment" },
+  { path = "std::env::vars_os", reason = "tempr-core reads no environment" },
+  { path = "std::env::args_os", reason = "tempr-core reads no environment" },
+  { path = "std::env::temp_dir", reason = "tempr-core reads no environment" },
+  { path = "std::env::current_exe", reason = "tempr-core reads no environment" },
+  { path = "std::thread::spawn", reason = "tempr-core starts no threads" },
+]

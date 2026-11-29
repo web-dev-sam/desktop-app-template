@@ -1,0 +1,12 @@
+[package]
+name = "tempr-core"
+description = "Domain: values and rules, no I/O"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
