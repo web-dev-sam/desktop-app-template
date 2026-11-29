@@ -60,6 +60,11 @@ max-lines:
 record-ids:
     scripts/record-ids
 
+# Copied and near-copied code, for review only: never fails, not part of `check`. `just dupes` for the
+# whole tree; `just dupes HEAD` marks the clones the uncommitted work added as [NEW].
+dupes ref="":
+    scripts/dupes {{ ref }}
+
 # The production frontend carries no dev-only code (`TEMPR_DEV*`, timing logs): a `vite build`, about a second.
 release-clean:
     scripts/release-clean

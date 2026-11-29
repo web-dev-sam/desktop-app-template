@@ -28,6 +28,8 @@ feature.
 - The real app in any state, on a 1200x800 virtual display: `just shot [--dark] <png> [data folder]
   [route] [steps]` (start route, `scripts/drive` input steps; no rebuild when nothing changed). How to
   reach each state: `.omp/slice-brief.md`, *Looking at the real app*.
+- Copied and near-copied code, for review only (never fails, not in the gate): `just dupes` for the
+  whole tree, `just dupes HEAD` to mark what the uncommitted work added as `[NEW]`.
 - `just overnight <task file>...` starts an unattended orchestrator on the task files in order
   (`.omp/orchestrator.md`).
 - A feature crossing Rust and the frontend: read the `ipc-command` skill (`.omp/skills/ipc-command`) first.
@@ -60,7 +62,10 @@ The check in brackets fails `just check` when a rule is broken.
     [oxlint `tempr/no-provide-inject`]. Vue code follows the vendored `vue-best-practices`,
     `vue-testing-best-practices` and `create-adaptable-composable` skills where they don't contradict
     these rules (`frontend/AGENTS.md`, *Skills*) [review].
-11. A rule worth keeping becomes a type, a lint or a check, not more prose here.
+11. A new feature reshapes the code it touches so it fits as if planned from the start; it is never
+    bolted on, and nothing is built for a feature no task asks for. How to judge: `.omp/slice-brief.md`,
+    *Fitting a feature into existing code* [review, with `just dupes HEAD`].
+12. A rule worth keeping becomes a type, a lint or a check, not more prose here.
 
 ## Why is this so?
 

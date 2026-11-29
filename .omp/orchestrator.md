@@ -26,6 +26,14 @@ whenever it is no longer in your context, which happens after a compaction.
 
 ## Running a slice
 
+- Before a slice whose feature touches existing code is assigned, a `scout` sketches it against the
+  code with `.omp/slice-brief.md`, *Fitting a feature into existing code*, and reports the signs it
+  found and the reshape they call for. A reshape known up front is its own slice and commit, before
+  the feature: behaviour kept, `just check` green. A reshape found mid-slice inside the agent's own
+  files ships in the slice's commit, its body naming the reshape first.
+- An agent that reports a reshape reaching files it doesn't own gets those files (once the slice
+  holding them is committed), or the reshape becomes its own slice. Never accept a workaround instead.
+  This costs parallelism; a coherent shape is worth more than slices running at once.
 - Parallel slices share no file at all. Shared files count: `src-tauri/src/lib.rs` and `commands.rs`, a
   crate's `lib.rs`, `frontend/src/backend/` and its tests, `frontend/src/router.ts`, the generated
   bindings, `Cargo.lock`, the `justfile` and the root frontend files. A slice that needs one of them
@@ -39,7 +47,11 @@ whenever it is no longer in your context, which happens after a compaction.
 - A slice is done when, in this order:
   1. `just check` passes;
   2. a `reviewer` agent has checked the diff against `AGENTS.md`, `docs/product.md` (the vision) and
-     `docs/decisions`, and every blocker it found is fixed (then `just check` again);
+     `docs/decisions`, with the output of `just dupes HEAD`, and every blocker it found is fixed (then
+     `just check` again). Blockers both ways: code built ahead (an abstraction, option or extension
+     point no current feature uses), a feature bolted on (a sign from `.omp/slice-brief.md`, *Fitting a
+     feature into existing code*, left in the diff), and a reshape change that removes no such sign.
+     The test: would someone designing from scratch, knowing every feature so far, write it this way?
   3. a visible change was looked at in the real app (`just shot`, see `.omp/slice-brief.md`);
   4. it is committed through eval's `commit` namespace: one commit per slice, a Conventional Commit
      subject, a `Decision: <id>` trailer for each record it implements;

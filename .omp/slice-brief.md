@@ -19,7 +19,8 @@ vision*, *Deciding without the owner*), `AGENTS.md` and the task file.
 ## Rules
 
 - Stay inside the files you own. Other agents may be editing elsewhere; a check failure confined to
-  files you do not own is not yours: say so in the report, rerun once later, do not fix it.
+  files you do not own is not yours: say so in the report, rerun once later, do not fix it. A reshape
+  that reaches beyond your files: *Fitting a feature into existing code*, step 5.
 - Never commit, push, stage or rewrite history; the orchestrator commits. Never change the bundle id.
 - Never sign in to a real account or call an outside service's API for real: test against recorded or
   hand-written HTTP answers.
@@ -29,6 +30,36 @@ vision*, *Deciding without the owner*), `AGENTS.md` and the task file.
   "HTTP 400".
 - Work statically. After your last edit run `just check` once; fix and rerun until green (`just fmt`
   formats, `just bindings` after a Rust type crossing IPC changes).
+
+## Fitting a feature into existing code
+
+Build for the features that exist, not for guessed ones. When a new one arrives, the existing code is
+reshaped so the feature fits as if it had been planned from the start; it is never bolted on top.
+Before writing the feature:
+
+1. Sketch two versions. **A**: the feature added to the code as it is. **B**: what someone who knew the
+   old features and this one would write from scratch. Where B's existing parts differ from today's
+   code, that difference is the reshape; where they match, there is none.
+2. Look for the signs that A bolts on, each cited as `file:line`:
+   - a new branch, `match` arm or boolean parameter in an existing function, only to tell the new case
+     from the old;
+   - a near-copy of an existing function, component or type with a twist (`just dupes HEAD` marks new
+     copies `[NEW]`);
+   - an existing name or doc comment that stops describing what the code does;
+   - one fact (a rule, a mapping, a constant) now living in two places that must change together;
+   - one new idea forcing edits at many call sites, because nothing hides the distinction;
+   - a value relayed through layers that don't use it.
+
+   A new command, page or module in the existing shape, or an enum variant the compiler walks you
+   through, is the shape working, not a sign.
+3. Every change in the reshape removes a sign this feature causes. Code you would merely have written
+   differently stays as it is, and nothing is built for a feature no task asks for: no trait or
+   interface with one implementation, no option nobody passes, no extension point without a user.
+4. Reshape first, keeping behaviour (`just check` green, tests changed only where a name or place
+   moved), then add the feature on the new shape.
+5. If the reshape reaches files you don't own, stop before working around it and report: the signs,
+   the files, what would change. The orchestrator gives you the files or runs the reshape as its own
+   slice.
 
 ## What reviews keep finding (check before you report)
 
@@ -41,6 +72,7 @@ vision*, *Deciding without the owner*), `AGENTS.md` and the task file.
   frontend's is checked by `just release-clean`.
 - Enforced by `just check`, listed in `AGENTS.md`: input constraints, record ids, line limits (300 per
   frontend file), no provide/inject.
+- A feature bolted on, or code built for no current feature (*Fitting a feature into existing code*).
 
 ## Looking at the real app
 
@@ -68,5 +100,6 @@ Look at every PNG you take, in both themes for a visible change, and fix what lo
 
 ## Report (final message, compact)
 
-Files changed, choices made (one line each), record ids, checks run with results, screenshot paths,
-anything left undone or doubtful. No code dumps.
+Files changed, the reshape with the signs it removed (or that the feature fitted as it was), choices
+made (one line each), record ids, checks run with results, screenshot paths, anything left undone or
+doubtful. No code dumps.

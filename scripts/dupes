@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Copied and near-copied code, for review: `scripts/dupes [ref]`. Report only: duplicates never fail it,
+# and it is not part of `just check`. jscpd finds exact clones and functions of the same structure
+# (`--similarity`) in the Rust and the frontend, the generated bindings and shadcn-vue's items left out.
+# With a ref (`HEAD` for the uncommitted work), clones the ref does not have are marked [NEW]: a new
+# near-copy of existing code is a sign that a feature was bolted on instead of the code being reshaped.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+args=(--no-tips --similarity --format rust,typescript,javascript,vue,css
+    --ignore '**/generated/**,**/components/ui/**')
+if [[ -n ${1:-} ]]; then
+    args+=(--baseline-from-ref "$1")
+fi
+frontend/node_modules/.bin/jscpd "${args[@]}" .
