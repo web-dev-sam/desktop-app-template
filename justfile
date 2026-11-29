@@ -3,7 +3,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 web := "pnpm --dir frontend"
 
 # The one gate before a commit.
-check: fmt-check clippy arch-check ipc-check max-lines record-ids test bindings-check web-typecheck web-lint web-fmt-check web-test release-clean
+check: fmt-check clippy arch-check ipc-check max-lines record-ids dead-code test bindings-check web-typecheck web-lint web-fmt-check web-test release-clean
 
 # The gate on HEAD alone, in a reused worktree under target/: proves the last commit is green by itself.
 check-head:
@@ -64,6 +64,12 @@ record-ids:
 # whole tree; `just dupes HEAD` marks the clones the uncommitted work added as [NEW].
 dupes ref="":
     scripts/dupes {{ ref }}
+
+# Nothing unused stays: unused Rust dependencies (cargo-shear), unused or needlessly public Rust items
+# across the workspace (hawk), unused frontend files, exports and packages, and code only tests use
+# (knip). Silencing one of them instead of deleting the code fails too.
+dead-code:
+    scripts/dead-code
 
 # The production frontend carries no dev-only code (`TEMPR_DEV*`, timing logs): a `vite build`, about a second.
 release-clean:

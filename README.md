@@ -25,7 +25,15 @@ Then:
 
 ## Develop
 
-Needs Rust (pinned in `rust-toolchain.toml`), `cargo-tauri` 2, Node 22+, pnpm and `just`.
+Needs Rust (pinned in `rust-toolchain.toml`), `cargo-tauri` 2, Node 22+, pnpm and `just`, and for
+`just dead-code`: `cargo install --locked cargo-shear` and
+[hawk](https://github.com/astral-sh/hawk), whose prebuilt release must match the pinned Rust (hawk
+0.1.18 for 1.100.0; bump both together):
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf \
+  https://github.com/astral-sh/hawk/releases/download/0.1.18/cargo-hawk-installer.sh | sh
+```
 
 ```sh
 pnpm --dir frontend install

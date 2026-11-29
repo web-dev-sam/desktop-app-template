@@ -50,8 +50,10 @@ whenever it is no longer in your context, which happens after a compaction.
      `docs/decisions`, with the output of `just dupes HEAD`, and every blocker it found is fixed (then
      `just check` again). Blockers both ways: code built ahead (an abstraction, option or extension
      point no current feature uses), a feature bolted on (a sign from `.omp/slice-brief.md`, *Fitting a
-     feature into existing code*, left in the diff), and a reshape change that removes no such sign.
-     The test: would someone designing from scratch, knowing every feature so far, write it this way?
+     feature into existing code*, left in the diff), a reshape change that removes no such sign, and
+     anything the change left unused that `just dead-code` can't see (*Deleting what your change
+     leaves unused*). The test: would someone designing from scratch, knowing every feature so far,
+     write it this way?
   3. a visible change was looked at in the real app (`just shot`, see `.omp/slice-brief.md`);
   4. it is committed through eval's `commit` namespace: one commit per slice, a Conventional Commit
      subject, a `Decision: <id>` trailer for each record it implements;

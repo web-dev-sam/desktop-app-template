@@ -23,7 +23,7 @@ pub(crate) struct AppInfo {
 /// The app's name and version.
 #[tauri::command]
 #[specta::specta]
-pub(crate) async fn app_info(app: tauri::AppHandle) -> Result<AppInfo, AppError> {
+async fn app_info(app: tauri::AppHandle) -> Result<AppInfo, AppError> {
     on_worker(move || {
         let package = &app.package_info();
         Ok(AppInfo {
@@ -35,7 +35,7 @@ pub(crate) async fn app_info(app: tauri::AppHandle) -> Result<AppInfo, AppError>
 }
 
 /// Runs `work` on a blocking worker thread.
-pub(crate) async fn on_worker<T: Send + 'static>(
+async fn on_worker<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, AppError> + Send + 'static,
 ) -> Result<T, AppError> {
     tauri::async_runtime::spawn_blocking(work)

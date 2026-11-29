@@ -56,10 +56,23 @@ Before writing the feature:
    differently stays as it is, and nothing is built for a feature no task asks for: no trait or
    interface with one implementation, no option nobody passes, no extension point without a user.
 4. Reshape first, keeping behaviour (`just check` green, tests changed only where a name or place
-   moved), then add the feature on the new shape.
+   moved), then add the feature on the new shape. The path the reshape replaces is deleted, not left
+   beside the new one.
 5. If the reshape reaches files you don't own, stop before working around it and report: the signs,
    the files, what would change. The orchestrator gives you the files or runs the reshape as its own
    slice.
+
+## Deleting what your change leaves unused
+
+Before you report, delete everything your change made unused, in your own files: functions, types,
+components, styles, routes, commands, dependencies, tests of behaviour that no longer exists, and
+comments or docs that describe it. Never keep code "in case", commented out or behind a flag. Never
+silence the check instead: no `_` prefix to quiet an unused variable, no `#[allow]`/`#[expect]` of
+`dead_code` or `unused`, no `@public` tag for knip. `just dead-code` (part of `just check`) finds
+unused Rust items and dependencies across the workspace, unused frontend files, exports and packages,
+and code only tests use; it can't see the rest, so look for it: a CSS class or token, a Tauri
+capability, a `just` recipe or script, a doc paragraph, an `AppError` sentence nothing produces.
+Unused code in files you don't own goes in your report, with where it is.
 
 ## What reviews keep finding (check before you report)
 
@@ -73,6 +86,7 @@ Before writing the feature:
 - Enforced by `just check`, listed in `AGENTS.md`: input constraints, record ids, line limits (300 per
   frontend file), no provide/inject.
 - A feature bolted on, or code built for no current feature (*Fitting a feature into existing code*).
+- Leftovers no tool sees (*Deleting what your change leaves unused*).
 
 ## Looking at the real app
 

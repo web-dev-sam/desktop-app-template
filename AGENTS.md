@@ -21,7 +21,8 @@ feature.
 
 ## Commands
 
-- `just check` is the gate. Run it once, after the last edit. Narrower: `just test`, `just web-test`.
+- `just check` is the gate. Run it once, after the last edit. Narrower: `just test`, `just web-test`,
+  `just dead-code`.
 - `just bindings` after changing any Rust type that crosses IPC (`bindings-check` in the gate catches it).
 - `just dev` runs the app as `com.webry.tempr.dev`, with data of its own; `just install` puts the
   release in `~/.local/bin/tempr` as `com.webry.tempr`; `just mac-check` builds and opens it on a Mac.
@@ -65,7 +66,12 @@ The check in brackets fails `just check` when a rule is broken.
 11. A new feature reshapes the code it touches so it fits as if planned from the start; it is never
     bolted on, and nothing is built for a feature no task asks for. How to judge: `.omp/slice-brief.md`,
     *Fitting a feature into existing code* [review, with `just dupes HEAD`].
-12. A rule worth keeping becomes a type, a lint or a check, not more prose here.
+12. Code a change leaves unused is deleted in the same change: functions, types, files, dependencies,
+    styles, tests of removed behaviour, comments and docs describing it. Never kept "in case",
+    commented out, behind a flag, or silenced (`_` prefixes on variables, `#[allow]`/`#[expect]` of
+    `dead_code` or `unused`, knip's `@public`) [`dead-code`: cargo-shear, hawk, rustc's `dead_code`,
+    knip; review for what no tool sees].
+13. A rule worth keeping becomes a type, a lint or a check, not more prose here.
 
 ## Why is this so?
 

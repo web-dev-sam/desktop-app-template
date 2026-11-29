@@ -72,8 +72,10 @@ tempr's rules win where they disagree:
 
 - From `frontend/`: `pnpm dlx shadcn-vue@latest add <name>` copies the item into `src/components/ui/`;
   `components.json` configures it. The copied files are ours; run `pnpm format` and `pnpm typecheck`
-  after adding one (`exactOptionalPropertyTypes` may refuse registry code).
-- Registry items join class names with the `cn` package (`import { cn } from 'cn'`); use it too.
+  after adding one (`exactOptionalPropertyTypes` may refuse registry code). Add an item with the page
+  that uses it: an unused one fails `pnpm dead-code`, and so does a package nothing imports.
+- Registry items join class names with the `cn` package (`import { cn } from 'cn'`), installed with the
+  first item; use it too.
 - `src/styles.css` holds the theme. If the CLI touches it, restore the tokens from git: the theme is ours,
   and Rust's `src-tauri/src/theme/tests.rs` checks its two `--background` lines.
 - Colours come from tokens (`bg-background`, `text-muted-foreground`, `bg-primary`), never Tailwind's
@@ -104,5 +106,6 @@ tempr's rules win where they disagree:
 ## Checks
 
 From `frontend/`: `pnpm typecheck` (vue-tsc), `pnpm lint` (oxlint over `src`, then the input-constraint
-check), `pnpm format` (oxfmt, `.vue` included), `pnpm test`, `pnpm build`. `just check` runs them all,
-the build through `release-clean`.
+check), `pnpm format` (oxfmt, `.vue` included), `pnpm test`, `pnpm build`, `pnpm dead-code` (knip:
+unused files, exports and packages, then again counting only production code, so code that only tests
+use shows). `just check` runs them all, the build through `release-clean`, knip through `dead-code`.

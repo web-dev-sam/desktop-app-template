@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // `!` marks production code: `knip --production` counts only these files, so code that only tests
+  // reach shows as unused.
+  "project": ["src/**/*.{ts,vue,css}!", "lint/**/*.{ts,js}", "*.ts"],
+  // The generated bindings export a type for every Rust type crossing IPC, nested ones too, whether or
+  // not a page names it.
+  "ignoreIssues": { "src/generated/**": ["exports", "types"] },
+  // The template's request numbering, which `tempr/no-hand-rolled-request-counter` sends every
+  // out-of-order request to; once a page uses it, its exports are checked like any other.
+  "ignoreFiles": ["src/domain/latestRequest.ts"],
+  // Run by scripts/dupes from the repository root, where knip doesn't look.
+  "ignoreDependencies": ["jscpd"],
+}
