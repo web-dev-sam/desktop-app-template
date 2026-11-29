@@ -21,6 +21,8 @@
     "vue-router": "5.5.3"
   },
   "devDependencies": {
+    "@ast-grep/lang-rust": "^0.0.7",
+    "@ast-grep/napi": "^0.51.3",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/vue": "^8.1.0",
     "@types/node": "^26.6.11",

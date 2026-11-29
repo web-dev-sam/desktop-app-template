@@ -1,0 +1,3 @@
+allowBuilds:
+  # Ships a prebuilt parser; its script only compiles one when the prebuilt is missing.
+  '@ast-grep/lang-rust': false

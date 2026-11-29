@@ -1,6 +1,6 @@
 # A lead specifies, an author writes the code
 
-- Status: accepted
+- Status: superseded by 2026-11-29-slices-cost-one-lead-review-per-milestone
 - Date: 2026-11-29
 - Trace: omp session 01a226bf-3b09-7123-a9b7-6667131c572b
 

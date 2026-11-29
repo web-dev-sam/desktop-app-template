@@ -65,6 +65,6 @@ Done when: the observable result, the checks, the screenshots.
 
 ## Done when
 
-Every milestone's slices are committed with `just check` and `just check-head` green, their reviewers'
-blockers fixed, their screenshots looked at in both themes, and the **Status** above lists each commit
-and the owner checks with their commands.
+Every milestone's slices are committed with `just check` green, each milestone's review blockers are
+fixed, `just check-head` passes on the last commit, and the **Status** above lists each commit and the
+owner checks with their commands.

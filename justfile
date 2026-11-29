@@ -3,7 +3,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 web := "pnpm --dir frontend"
 
 # The one gate before a commit.
-check: fmt-check clippy arch-check ipc-check max-lines max-files readability record-ids dead-code test bindings-check web-typecheck web-lint web-fmt-check web-test release-clean
+check: fmt-check clippy arch-check ipc-check max-lines folders readability record-ids dead-code test bindings-check web-typecheck web-lint web-fmt-check web-test release-clean
 
 # The gate on HEAD alone, in a reused worktree under target/: proves the last commit is green by itself.
 check-head:
@@ -56,9 +56,9 @@ arch-check:
 max-lines:
     scripts/max-lines
 
-# At most 7 files per folder under frontend/src: an eighth means the folder needs subfolders.
-max-files:
-    scripts/max-files
+# At most 7 files per folder under frontend/src, tests in a tests/ folder beside the code they test.
+folders:
+    scripts/folders
 
 # Code a person can read: at most 5 comment lines per 100 lines of code in each file, no banned words
 # (frontend/lint/words.json) in comments, file names or Rust names, Rust functions named by a verb.

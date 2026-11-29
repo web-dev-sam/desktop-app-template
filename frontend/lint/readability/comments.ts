@@ -4,7 +4,7 @@ import type { Finding } from './report.ts'
 /** Offsets into a file's text, `end` exclusive. */
 export type Range = { start: number; end: number }
 
-export const findLineStarts = (text: string): number[] => {
+const findLineStarts = (text: string): number[] => {
   const starts = [0]
   for (let offset = 0; offset < text.length; offset++) {
     if (text[offset] === '\n') starts.push(offset + 1)
@@ -13,7 +13,7 @@ export const findLineStarts = (text: string): number[] => {
 }
 
 /** The 1-based line holding `offset`. */
-export const findLine = (starts: number[], offset: number): number => {
+const findLine = (starts: number[], offset: number): number => {
   let low = 0
   let high = starts.length - 1
   while (low < high) {
@@ -23,12 +23,6 @@ export const findLine = (starts: number[], offset: number): number => {
   }
   return low + 1
 }
-
-export const findStyleComments = (text: string, offset: number): Range[] =>
-  [...text.matchAll(/\/\*[\s\S]*?\*\//g)].map(match => ({
-    start: offset + match.index,
-    end: offset + match.index + match[0].length,
-  }))
 
 /** What a comment says on one line, its `//`, `/*`, `*`, `*\/`, `<!--` and `-->` left out. */
 const stripCommentSyntax = (piece: string): string =>

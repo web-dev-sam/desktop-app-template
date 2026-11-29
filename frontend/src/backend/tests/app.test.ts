@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import { mockIPC } from '@tauri-apps/api/mocks'
 
-import { getNameAndVersion } from './app'
+import { getNameAndVersion } from '../app'
 
 describe('getNameAndVersion', () => {
   test('answers the name and version Rust sends', async () => {

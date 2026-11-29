@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { mockIPC } from '@tauri-apps/api/mocks'
 import { render, screen } from '@testing-library/vue'
 
-import HomePage from './HomePage.vue'
+import HomePage from '../HomePage.vue'
 
 describe('HomePage', () => {
   test('shows tempr and its version from Rust', async () => {

@@ -1,121 +1,86 @@
+import type { SgNode } from '@ast-grep/napi'
+
 import { findBannedInName, verbs } from '../words.ts'
-import { findLine, findLineStarts } from './comments.ts'
 import type { Finding } from './report.ts'
-import {
-  findEnumMembers,
-  findLetBindings,
-  findParameters,
-  findStructFields,
-  findTraitImplBody,
-  isItemStart,
-  isTestAttribute,
-  walkGroup,
-} from './rust-items.ts'
-import type { RustToken } from './rust-lexer.ts'
 
-const namedItems = new Set([
-  'struct',
-  'enum',
-  'union',
-  'trait',
-  'type',
-  'const',
-  'static',
-  'mod',
-])
+const functionKinds = ['function_item', 'function_signature_item']
+const namedKinds = [
+  ...functionKinds,
+  'struct_item',
+  'enum_item',
+  'union_item',
+  'trait_item',
+  'type_item',
+  'const_item',
+  'static_item',
+  'mod_item',
+  'enum_variant',
+  'field_declaration',
+]
+const bindingKinds = ['identifier', 'shorthand_field_identifier']
 
-const notNames = new Set(['fn', 'unsafe', 'async', 'extern', 'mut', '_'])
+const matchKinds = (kinds: string[]) => ({
+  rule: { any: kinds.map(kind => ({ kind })) },
+})
 
-/** The index of the name the item keyword at `index` declares, or -1 (`const fn`, `const {`). */
-const findItemName = (tokens: RustToken[], index: number): number => {
-  const keyword = tokens[index]!.text
-  const at =
-    keyword === 'static' && tokens[index + 1]?.text === 'mut'
-      ? index + 2
-      : index + 1
-  const name = tokens[at]
-  if (name?.kind !== 'identifier' || notNames.has(name.text)) return -1
-  if (keyword === 'union' && !['{', '<'].includes(tokens[at + 1]?.text ?? ''))
-    return -1
-  return at
+const isInTraitImpl = (item: SgNode): boolean => {
+  const impl = item.parent()?.parent()
+  return impl?.kind() === 'impl_item' && impl.field('trait') !== null
 }
 
-/** Banned words in the names Rust code declares, and functions that do not start with a verb. */
-export const checkRustNames = (
-  path: string,
-  text: string,
-  tokens: RustToken[],
-): Finding[] => {
+const isTest = (item: SgNode): boolean => {
+  for (let before = item.prev(); before !== null; before = before.prev()) {
+    if (before.kind() !== 'attribute_item') return false
+    if (/\btest\b/.test(before.text())) return true
+  }
+  return false
+}
+
+// `(a, b)`, `Point { x: name, y }` and `Color(red, _)` bind a, b, name, y and red, not `Color`.
+// `findAll` includes the pattern itself when it is a plain name.
+const findBindings = (pattern: SgNode): SgNode[] =>
+  pattern.findAll(matchKinds(bindingKinds)).filter(node => {
+    const parent = node.parent()
+    return (
+      parent?.kind() !== 'scoped_identifier' &&
+      parent?.field('type')?.range().start.index !== node.range().start.index
+    )
+  })
+
+export const checkRustNames = (path: string, root: SgNode): Finding[] => {
   const findings: Finding[] = []
-  const starts = findLineStarts(text)
-  const checkName = (token: RustToken): void => {
-    const name = token.text.replace(/^r#/, '')
+  const report = (node: SgNode, message: string): void => {
+    findings.push({ path, line: node.range().start.line + 1, message })
+  }
+  const checkName = (node: SgNode): void => {
+    const name = node.text().replace(/^r#/, '')
     for (const { word, hint } of findBannedInName(name)) {
-      findings.push({
-        path,
-        line: findLine(starts, token.start),
-        message: `"${word}" in the name "${name}"; ${hint}`,
-      })
+      report(node, `"${word}" in the name "${name}"; ${hint}`)
     }
   }
-  const checkVerb = (token: RustToken): void => {
-    const name = token.text.replace(/^r#/, '')
-    const first = name.split('_').find(word => word !== '') ?? ''
-    if (name === 'main' || verbs.has(first.toLowerCase())) return
-    findings.push({
-      path,
-      line: findLine(starts, token.start),
-      message: `the function "${name}" should start with a verb (load_, save_, is_ ...); verbs live in frontend/lint/words.json`,
-    })
-  }
-  const isTraitImplBody: boolean[] = []
-  let traitImplBody = -1
-  let isTest = false
-  for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index]!
-    const insideTraitImpl = isTraitImplBody.at(-1) === true
-    if (token.kind === 'punctuation') {
-      if (token.text === '#') {
-        const open = tokens[index + 1]?.text === '!' ? index + 2 : index + 1
-        if (tokens[open]?.text !== '[') continue
-        const close = walkGroup(tokens, open)
-        isTest ||= isTestAttribute(tokens.slice(open + 1, close))
-        index = close
-      } else if (token.text === '{') {
-        isTraitImplBody.push(index === traitImplBody)
-        isTest = false
-      } else if (token.text === '}') {
-        isTraitImplBody.pop()
-        isTest = false
-      } else if (token.text === ';') {
-        isTest = false
-      }
-      continue
-    }
-    if (token.kind !== 'identifier') continue
-    if (token.text === 'impl' && isItemStart(tokens, index)) {
-      traitImplBody = findTraitImplBody(tokens, index)
-    } else if (
-      token.text === 'fn' &&
-      tokens[index + 1]?.kind === 'identifier'
+  for (const item of root.findAll(matchKinds(namedKinds))) {
+    const name = item.field('name')
+    if (name === null || isInTraitImpl(item)) continue
+    checkName(name)
+    const text = name.text().replace(/^r#/, '')
+    const [first = ''] = text.split('_').filter(word => word !== '')
+    if (
+      functionKinds.includes(String(item.kind())) &&
+      text !== 'main' &&
+      !isTest(item) &&
+      !verbs.has(first.toLowerCase())
     ) {
-      const name = tokens[index + 1]!
-      if (!insideTraitImpl) checkName(name)
-      if (!insideTraitImpl && !isTest) checkVerb(name)
-      findParameters(tokens, index + 1).forEach(checkName)
-      isTest = false
-    } else if (token.text === 'let') {
-      findLetBindings(tokens, index).forEach(checkName)
-    } else if (namedItems.has(token.text)) {
-      const at = findItemName(tokens, index)
-      if (at === -1 || insideTraitImpl) continue
-      checkName(tokens[at]!)
-      if (token.text === 'struct' || token.text === 'union') {
-        findStructFields(tokens, at).forEach(checkName)
-      } else if (token.text === 'enum') {
-        findEnumMembers(tokens, at).forEach(checkName)
-      }
+      report(
+        name,
+        `the function "${text}" should start with a verb (load_, save_, is_ ...); verbs live in frontend/lint/words.json`,
+      )
     }
+  }
+  for (const holder of root.findAll(
+    matchKinds(['parameter', 'let_declaration']),
+  )) {
+    const pattern = holder.field('pattern')
+    if (pattern !== null) findBindings(pattern).forEach(checkName)
   }
   return findings
 }

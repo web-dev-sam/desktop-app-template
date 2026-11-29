@@ -19,50 +19,37 @@ whenever it is no longer in your context, which happens after a compaction.
 - You own the plan and the outcome; the agents you spawn do the work. Split the task into slices that
   each leave the app working: one feature end to end (Rust, IPC, page, tests), not one layer.
 - Your context is the scarce resource. Each slice goes to a lead (a `task` agent) that decides how the
-  feature fits, writes the spec and hands it to an author (a `sonic` agent) that writes the code;
-  `scout` agents research. You read the leads' reports, not their files. Edit yourself only to
-  integrate: a conflict, a small fix after review.
+  feature fits and writes the code itself or has an author (a `sonic` agent) write it; `scout` agents
+  research when you need facts to plan. You read the leads' reports, not their files. Edit yourself
+  only to integrate: a conflict, a small fix after review.
 - The plan lives in the `todo` tool, one item per slice, marked done when its commit lands. The todo
   list and `git log` survive compaction. The only other progress record is the task file's **Status**
   section, written when the run pauses or ends (see Finishing); no other plan or status files.
 
 ## Running a slice
 
-- Before a slice whose feature touches existing code is assigned, a `scout` sketches it against the
-  code with `.omp/slice-brief.md`, *Fitting a feature into existing code*, and reports the signs it
-  found and the reshape they call for. A reshape known up front is its own slice and commit, before
-  the feature: behaviour kept, `just check` green. A reshape found mid-slice inside the agent's own
-  files ships in the slice's commit, its body naming the reshape first.
-- An agent that reports a reshape reaching files it doesn't own gets those files (once the slice
-  holding them is committed), or the reshape becomes its own slice. Never accept a workaround instead.
-  This costs parallelism; a coherent shape is worth more than slices running at once.
+- A lead sees none of your context. Its brief is `.omp/slice-brief.md`, then the slice's goal,
+  done-condition and the files it owns.
+- A lead that reports a reshape reaching files it doesn't own gets those files (once the slice holding
+  them is committed), or the reshape becomes its own slice, committed first. Never accept a workaround
+  instead: a coherent shape is worth more than slices running at once.
 - Parallel slices share no file at all. Shared files count: `src-tauri/src/lib.rs` and `commands.rs`, a
-  crate's `lib.rs`, `frontend/src/backend/` and its tests, `frontend/src/router.ts`, the generated
-  bindings, `Cargo.lock`, the `justfile` and the root frontend files. A slice that needs one of them
-  runs alone, or waits until the slice holding it is committed. Research and review can run at any time.
-- Commit a slice as soon as it is done, before the next one's changes enter the tree. Then run
-  `just check-head`: it checks HEAD alone in its own worktree. A red HEAD is fixed before anything else.
-- A lead sees none of your context. Its brief starts with `.omp/slice-brief.md` (its job, the spec,
-  the tests, the screenshot tools, what to report), then names the slice's goal and done-condition, the
-  files it owns, the `ipc-command` skill for anything crossing Rust and the frontend, and
-  `docs/product.md` (the vision) for anything a user sees. The lead gives its author
-  `.omp/author-brief.md`.
-- A slice is done when, in this order:
-  1. `just check` passes;
-  2. a `reviewer` agent has checked the diff against `AGENTS.md`, `docs/product.md` (the vision) and
-     `docs/decisions`, with the output of `just dupes HEAD`, and every blocker it found is fixed (then
-     `just check` again). Blockers both ways: code built ahead (an abstraction, option or extension
-     point no current feature uses), a feature bolted on (a sign from `.omp/slice-brief.md`, *Fitting a
-     feature into existing code*, left in the diff), a reshape change that removes no such sign,
-     anything the change left unused that `just dead-code` can't see (*Deleting what your change
-     leaves unused*), a test whose bug another test already catches (`.omp/slice-brief.md`, *Tests*),
-     and a name or comment a person would stumble over that the word list doesn't catch yet (add the
-     word to `frontend/lint/words.json`). The test: would someone designing from scratch, knowing
-     every feature so far, write it this way?
-  3. a visible change was looked at in the real app (`just shot`, see `.omp/slice-brief.md`);
-  4. it is committed through eval's `commit` namespace: one commit per slice, a Conventional Commit
-     subject, a `Decision: <id>` trailer for each record it implements;
-  5. `just check-head` passes.
+  crate's `lib.rs`, `frontend/src/backend/`, `frontend/src/router.ts`, the generated bindings,
+  `Cargo.lock`, the `justfile` and the root frontend files. A slice that needs one runs alone or waits.
+- A slice is done when its lead reports `just check` green and a visible change looked at
+  (`just shot`). Commit it at once through eval's `commit` namespace: one commit per slice, a
+  Conventional Commit subject, a `Decision: <id>` trailer per record it implements.
+- `just check-head` (the gate on HEAD alone, in its own worktree) runs when other uncommitted work was
+  in the tree at commit time, and once at the end of each task file. A red HEAD is fixed first.
+- Review runs once per milestone of the task file, on its combined diff, and per slice only when a
+  slice changes more than 300 lines. A `reviewer` agent gets `AGENTS.md`, `docs/product.md`, the diff
+  (`git diff <milestone start>..HEAD`), `just dupes <milestone start>`, and `just why <path>` for the
+  changed files. Blockers: code built ahead (an abstraction, option or extension point nothing uses);
+  a feature bolted on, or a reshape change that removes no sign (`.omp/slice-brief.md`, *Fitting a
+  feature into existing code*); leftovers `just dead-code` can't see; a test whose bug another test
+  catches; a name or comment a person would stumble over (its word goes into
+  `frontend/lint/words.json`). The question behind all of them: would someone designing from scratch,
+  knowing every feature so far, write it this way? Blockers are fixed as a slice of their own.
 - Never commit while `just check` fails. Never push, rewrite history, change the bundle identifier, or
   delete anything outside the repository.
 - Outside services: never sign in to a real account and never call a real service's API. Code that talks
@@ -73,7 +60,7 @@ whenever it is no longer in your context, which happens after a compaction.
 
 - Never call `ask`: nobody answers, and an unanswered form submits its preselected values after a minute.
   Decide with *Deciding without the owner* in `docs/product.md` (its question and tie-break order) and
-  `AGENTS.md`; record every real choice with `just decision`.
+  `AGENTS.md`; record a choice with `just decision` only when it changes a rule or is expensive to undo.
 - Some choices belong to the owner: a stored format that existing files cannot open, a dependency that
   talks to the network beyond what the task file approves, a permission or scope asked of an outside
   service, dropping or reshaping part of the task. Do not make them. Build everything around them and
